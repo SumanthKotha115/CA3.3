@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>☕ JS Café - Interactive Learning</title>
+<style>
+  /* ===== STYLING ===== */
+  body { font-family: Arial; background: #f9f0e1; padding: 20px; }
+  h1 { color: #6b4226; text-align: center; margin-bottom: 5px; }
+  h2 { color: #c97b58; margin-top: 25px; }
+  button, input { margin: 5px 0; padding: 5px 10px; border-radius: 5px; border: none; cursor: pointer; }
+  button { background-color: #c97b58; color: #fff; }
+  button:hover { background-color: #e3966c; }
+  input { border: 1px solid #aaa; border-radius: 5px; padding: 5px; }
+  .section { background: #fff3e6; padding: 15px; border-radius: 10px; margin-top: 20px; }
+  ul { margin: 5px 0 20px 20px; }
+  .loop-box { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+  .loop-box div { background: #f2d8c1; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+  .loop-box div:hover { background: #e6c5a0; }
+  .order-item { display: flex; justify-content: space-between; max-width: 250px; margin-bottom: 5px; }
+  .remove-btn { background-color: #ff4d4d; padding: 2px 5px; cursor: pointer; border-radius: 3px; }
+  .remove-btn:hover { background-color: #ff9999; }
+</style>
+</head>
+<body>
+
+    <!-- ===== MAIN TITLE ===== -->
+<h1>☕ JS Café - Interactive</h1>
+
+<!-- ===== TOP GREETING ===== -->
+<h1 id="topGreeting"> </h1>
+
+
+
+<!-- ===== 1️⃣ GREETING SECTION ===== -->
+<div class="section">
+  <h2>1️⃣ Welcome to the Café</h2>
+  <input type="text" id="customerNameInput" placeholder="Enter your name">
+  <button onclick="greetCustomer()">Greet Me</button>
+  <p id="greeting"></p>
+</div>
+
+<!-- ===== 2️⃣ MENU SECTION ===== -->
+<div class="section">
+  <h2>2️⃣ Café Menu</h2>
+  <button onclick="showMenu()">Show Menu</button>
+  <ul id="menuList"></ul>
+</div>
+
+<!-- ===== 3️⃣ PLACE ORDER SECTION ===== -->
+<div class="section">
+  <h2>3️⃣ Place Your Order</h2>
+  <input type="text" id="orderInput" placeholder="Enter item name">
+  <button onclick="addOrder()">Add Order</button>
+  <p id="orderStatus"></p>
+  <ul id="orderList"></ul>
+</div>
+
+<!-- ===== 4️⃣ BILL SECTION ===== -->
+<div class="section">
+  <h2>4️⃣ Process Bill</h2>
+  <button onclick="processBill()">Process Bill</button>
+  <p id="totalBill"></p>
+</div>
+
+<!-- ===== 5️⃣ SUGGESTED COMBOS SECTION ===== -->
+<div class="section">
+  <h2>5️⃣ Suggested Combos (Nested Loops)</h2>
+  <div class="loop-box" id="comboList"></div>
+</div>
+
+<!-- ===== 6️⃣ RANDOM MODULE FUNCTION SECTION ===== -->
+<div class="section">
+  <h2>6️⃣ Random Surprise (Math.random)</h2>
+  <p>Click below to get a random surprise drink with a random discount!</p>
+  <button onclick="dailySurprise()">🎲 Get My Surprise</button>
+  <p id="surpriseResult"></p>
+</div>
+
+<script>
+  // ========================
+  // VARIABLES
+  // ========================
+  let orders = [];            // Stores order names
+  let totalOrders = 0;        // Number of orders
+  let menuItems = ["Coffee", "Tea", "Sandwich", "Cake"]; // Menu names
+  let menuPrices = [5, 3, 7, 4]; // Prices
+  let customerName = "";      // Customer name
+
+  // ========================
+  // 1️⃣ GREETING FUNCTION
+  // ========================
+  function greetCustomer() {
+    customerName = document.getElementById('customerNameInput').value.trim();
+    if(customerName === "") customerName = "Guest"; // default name
+    document.getElementById('greeting').textContent = "Hello " + customerName + "! Welcome to JS Café.";
+    document.getElementById('topGreeting').textContent = "HELLO " + customerName;
+  }
+
+  // ========================
+  // 2️⃣ SHOW MENU FUNCTION (LOOPS)
+  // ========================
+  function showMenu() {
+    let menuList = document.getElementById('menuList');
+    menuList.innerHTML = ''; // Clear list first
+    for(let i=0; i<menuItems.length; i++){
+      let li = document.createElement('li');
+      li.textContent = menuItems[i] + " - $" + menuPrices[i];
+      menuList.appendChild(li);
+    }
+  }
+
+  // ========================
+  // 3️⃣ ADD ORDER FUNCTION
+  // ========================
+  function addOrder(itemName = null) {
+    let input = itemName || document.getElementById('orderInput').value.trim();
+    let found = false;
+    let status = "";
+
+    for(let i=0; i<menuItems.length; i++){
+      if(menuItems[i].toLowerCase() === input.toLowerCase()){
+        orders.push(menuItems[i]);
+        totalOrders++;
+        found = true;
+        status = "✅ " + menuItems[i] + " added!";
+        break;
+      }
+    }
+
+    if(!found) status = "❌ Item not found.";
+    document.getElementById('orderStatus').textContent = status;
+    document.getElementById('orderInput').value = '';
+    renderOrders();
+  }
+
+  // ========================
+  // RENDER ORDERS
+  // ========================
+  function renderOrders() {
+    let orderList = document.getElementById('orderList');
+    orderList.innerHTML = '';
+    for(let i=0; i<orders.length; i++){
+      let li = document.createElement('li');
+      li.className = "order-item";
+      li.innerHTML = orders[i] + `<span class="remove-btn" onclick="removeOrder(${i})">X</span>`;
+      orderList.appendChild(li);
+    }
+  }
+
+  // ========================
+  // REMOVE ORDER FUNCTION
+  // ========================
+  function removeOrder(index) {
+    orders.splice(index, 1);
+    totalOrders--;
+    renderOrders();
+  }
+
+  // ========================
+  // 4️⃣ PROCESS BILL FUNCTION
+  // ========================
+  function processBill() {
+    let total = 0;
+    for(let i=0; i<orders.length; i++){
+      for(let j=0; j<menuItems.length; j++){
+        if(orders[i] === menuItems[j]){
+          total += menuPrices[j];
+        }
+      }
+    }
+    total += 2; // tip
+    document.getElementById('totalBill').textContent = "💰 Total Bill: $" + total + " (incl. $2 tip)";
+  }
+
+  // ========================
+  // 5️⃣ SHOW COMBOS (NESTED LOOPS)
+  // ========================
+  function showCombos() {
+    let comboList = document.getElementById('comboList');
+    comboList.innerHTML = '';
+    let main = ["Coffee", "Tea"];
+    let side = ["Cake", "Sandwich"];
+    for(let i=0; i<main.length; i++){
+      for(let j=0; j<side.length; j++){
+        let div = document.createElement('div');
+        div.textContent = main[i] + " + " + side[j];
+        div.onclick = function(){
+          addOrder(main[i]);
+          addOrder(side[j]);
+        };
+        comboList.appendChild(div);
+      }
+    }
+  }
+
+  // ========================
+  // 6️⃣ RANDOM MODULE FUNCTION
+  // ========================
+  function dailySurprise() {
+    // Create an array of possible surprise drinks
+    let drinks = ["Latte", "Espresso", "Cold Coffee", "Green Tea", "Mocha"];
+    
+    // Math.random() generates a random decimal between 0 and 1
+    // Multiply by length and use Math.floor() to get integer index
+    let randomIndex = Math.floor(Math.random() * drinks.length);
+
+    // Random discount between 5% and 30%
+    let randomDiscount = Math.floor(Math.random() * 26) + 5;
+
+    // Display result
+    document.getElementById('surpriseResult').textContent =
+      "🎉 Surprise Drink: " + drinks[randomIndex] + " | Discount: " + randomDiscount + "% OFF!";
+  }
+
+  // ========================
+  // ON PAGE LOAD
+  // ========================
+  window.onload = function() {
+    showCombos(); // Display combos
+  };
+</script>
+</body>
+</html>
